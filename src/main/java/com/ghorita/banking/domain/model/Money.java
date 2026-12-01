@@ -86,8 +86,8 @@ public record Money(BigDecimal amount, Currency currency) {
         Objects.requireNonNull(other, "Money to " + operation + " cannot be null");
         if (!currency.equals(other.currency)) {
             throw new IllegalArgumentException(
-                    "Cannot " + operation + " " + other.currency.getCurrencyCode()
-                            + " to/from " + currency.getCurrencyCode());
+                    "Cannot " + operation + " different currencies: " + currency.getCurrencyCode()
+                            + " and " + other.currency.getCurrencyCode());
         }
     }
 }

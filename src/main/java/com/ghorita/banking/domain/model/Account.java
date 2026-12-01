@@ -44,21 +44,15 @@ public final class Account {
         balance = balance.plus(amount);
     }
 
-    // TODO(human): implementar o débito.
-    // - Valor nulo ou zero: erro de programação → exceção (use requirePositive).
-    // - Saldo insuficiente: resultado de negócio → InsufficientFunds, SEM alterar o saldo.
-    // - Caso contrário: atualiza o saldo e devolve Approved com o novo saldo.
     /** Debita {@code amount} do saldo, se houver saldo suficiente. */
     public DebitResult debit(Money amount) {
         requirePositive(amount, "debit");
 
-        if(amount.isLessThan(balance) || amount.equals(balance)) {
-            balance = balance.minus(amount);
-            return new DebitResult.Approved(balance);
-        }else{
-            return new DebitResult.InsufficientFunds(balance,  amount);
+        if (balance.isLessThan(amount)) {
+            return new DebitResult.InsufficientFunds(balance, amount);
         }
-
+        balance = balance.minus(amount);
+        return new DebitResult.Approved(balance);
     }
 
     /** Valor de operação precisa existir e ser maior que zero (zero passa no Money, mas não aqui). */

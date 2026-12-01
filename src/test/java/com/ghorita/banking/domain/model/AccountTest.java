@@ -61,7 +61,7 @@ class AccountTest {
         assertNotEquals(Account.open(UUID.randomUUID(), BRL), a);
     }
 
-    // --- debitar (TODO(human)) ---
+    // --- debitar ---
 
     @Test
     void debitoComSaldoSuficienteEhAprovado() {
