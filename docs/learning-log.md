@@ -99,3 +99,31 @@ projeto*, não em quiz isolado.
 - `equals` de entidades JPA com proxies do Hibernate (por que costuma usar `instanceof`) → Fase 2.
 - Como o `Money` vira DE 4 (12 dígitos, unidades menores) e DE 49 (código numérico ISO 4217) → Fase P1.
 - Operações `plus`/`minus` e o que fazer com moedas diferentes → passo 2 (`Account`).
+
+---
+
+## Fase 1 — Passo 2: `Account`, `DebitResult` e fechamento (2026-11-26 a 12-01)
+
+**Entregue:** `Money.plus/minus/isLessThan`, `Account` (abrir, depositar, debitar), `DebitResult`
+(`sealed`) e ADR 0002.
+
+### O que aprendi
+- **Resultado de negócio ≠ erro**: com exceção genérica não dá para diferenciar saldo insuficiente de bug.
+- **`sealed` + `switch` sem `default`**: caso novo não compila até ser tratado. Com `default -> "00"`,
+  compila, os testes passam e uma conta bloqueada seria **aprovada**.
+- **Entidade vs value object**: `Account` é igual pelo id e muda de estado; `Money` é igual pelo valor.
+- **Hexagonal**: mais complexidade em troca de separação de responsabilidades e independência de
+  tecnologia. Complemento da revisão: testar regra sem infra; o custo concreto é o mapeamento.
+- **Unboxing de `null`** gera NPE; barrar na atribuição. Complemento da revisão: `NOT NULL` no banco
+  e checagem no mapper, antes do unboxing.
+
+### O que errei (e a correção)
+- Achei que `minus` podia ficar negativo por devolver um objeto novo. Imutabilidade diz *como* o
+  estado muda, não *quais* estados são válidos.
+- Inverti os operandos do `isLessThan` no `debit`. O teste com valores iguais passou por
+  coincidência: é preciso testar os dois lados da borda.
+- Disse que o `switch` sem o caso novo "não retornaria nada". Ele nem compila.
+
+### Dúvidas abertas
+- Reconstruir um `Account` existente (hoje só há `open`, com saldo zero) → Fase 2.
+- Dois `debit` simultâneos sobre o mesmo saldo → Fase 3.
