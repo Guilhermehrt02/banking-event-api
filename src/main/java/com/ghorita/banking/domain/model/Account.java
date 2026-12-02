@@ -30,6 +30,11 @@ public final class Account {
         return new Account(id, new Money(BigDecimal.ZERO, currency));
     }
 
+    /** Reconstrói uma conta que já existia, com o saldo gravado. Para uma conta nova, use {@link #open}. */
+    public static Account restore(UUID id, Money balance) {
+        return new Account(id, balance);
+    }
+
     public UUID id() {
         return id;
     }

@@ -30,25 +30,12 @@ class AccountTest {
         };
     }
 
-    // --- abrir e depositar (prontos) ---
+    // --- abrir ---
 
     @Test
     void contaNovaComecaComSaldoZero() {
         Account account = Account.open(UUID.randomUUID(), BRL);
         assertEquals(Money.of("0", "BRL"), account.balance());
-    }
-
-    @Test
-    void depositoAumentaOSaldo() {
-        Account account = contaCom("100.00");
-        account.deposit(Money.of("0.50", "BRL"));
-        assertEquals(Money.of("100.50", "BRL"), account.balance());
-    }
-
-    @Test
-    void rejeitaDepositoDeZero() {
-        Account account = Account.open(UUID.randomUUID(), BRL);
-        assertThrows(IllegalArgumentException.class, () -> account.deposit(Money.of("0", "BRL")));
     }
 
     @Test
@@ -59,6 +46,30 @@ class AccountTest {
         b.deposit(Money.of("10", "BRL"));
         assertEquals(a, b);
         assertNotEquals(Account.open(UUID.randomUUID(), BRL), a);
+    }
+
+    // --- reconstruir ---
+
+    @Test
+    void contaReconstruidaMantemIdESaldo() {
+        UUID id = UUID.randomUUID();
+
+        Account account = Account.restore(id, Money.of("70.00", "BRL"));
+
+        assertEquals(id, account.id());
+        assertEquals(Money.of("70.00", "BRL"), account.balance());
+    }
+
+    @Test
+    void contaReconstruidaPodeTerSaldoZero() {
+        Account account = Account.restore(UUID.randomUUID(), Money.of("0", "BRL"));
+        assertEquals(Money.of("0", "BRL"), account.balance());
+    }
+
+    @Test
+    void naoReconstroiContaSemIdOuSemSaldo() {
+        assertThrows(NullPointerException.class, () -> Account.restore(null, Money.of("1", "BRL")));
+        assertThrows(NullPointerException.class, () -> Account.restore(UUID.randomUUID(), null));
     }
 
     // --- debitar ---
@@ -115,6 +126,34 @@ class AccountTest {
     void rejeitaDebitoEmOutraMoeda() {
         Account account = contaCom("100.00");
         assertThrows(IllegalArgumentException.class, () -> account.debit(Money.of("10.00", "USD")));
+        assertEquals(Money.of("100.00", "BRL"), account.balance());
+    }
+
+    // --- depositar ---
+
+    @Test
+    void depositoAumentaOSaldo() {
+        Account account = contaCom("100.00");
+        account.deposit(Money.of("0.50", "BRL"));
+        assertEquals(Money.of("100.50", "BRL"), account.balance());
+    }
+
+    @Test
+    void rejeitaDepositoDeZero() {
+        Account account = Account.open(UUID.randomUUID(), BRL);
+        assertThrows(IllegalArgumentException.class, () -> account.deposit(Money.of("0", "BRL")));
+    }
+
+    @Test
+    void rejeitaDepositoNulo() {
+        Account account = contaCom("100.00");
+        assertThrows(NullPointerException.class, () -> account.deposit(null));
+    }
+
+    @Test
+    void rejeitaDepositoEmOutraMoeda() {
+        Account account = contaCom("100.00");
+        assertThrows(IllegalArgumentException.class, () -> account.deposit(Money.of("10.00", "USD")));
         assertEquals(Money.of("100.00", "BRL"), account.balance());
     }
 }
