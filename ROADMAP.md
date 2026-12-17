@@ -15,15 +15,19 @@ EMV e noções de criptografia de pagamento.
 | Período | Fase | Ritmo |
 |---|---|---|
 | 25/11 – 01/12 | ⭐ Fase 1 — Domínio + checkpoint de Java | ~1h30 por noite |
-| 02/12 – 08/12 | ⭐ Fase 2 — Persistência e testes | ~1h30 por noite |
-| 09/12 – 15/12 | ⭐ Fase 3 — Transferências e concorrência | ~1h30 por noite |
-| 16/12 – 22/12 | ⭐ Fase P1 — Parser ISO 8583 | ~1h30 por noite |
+| 02/12 – 16/12 | ⭐ Fase 2 — Persistência (parcial: porta + migration) | ~1h30 por noite |
+| ~~09/12 – 15/12~~ | Fase 3 — Transferências e concorrência → **adiada para depois de 11/01** | — |
+| 17/12 – 23/12 | ⭐ Fase P1 — Parser ISO 8583 | ~1h30 por noite |
 | 26/12 – 30/12 | ⭐ Fase P2 — Simulador de autorização e test runner · Fase 4 se sobrar tempo | dias livres |
 | 31/12 – 10/01 | Fase L — Leitura offline (viagem) | leve, sem código |
 | depois de 11/01 | Fases 5 a 10 (opcionais) | sem pressa |
 
 Se atrasar: corte primeiro a Fase 4 e o detalhe da Fase 3 (teste de concorrência pode ficar simples).
 Não corte P1 e P2.
+
+**Replanejamento de 16/12/2026:** a Fase 2 atrasou ~1 semana. Decisão: fechar a Fase 2 com a porta
+`AccountRepository`, `Account.restore` e a migration `V1`; adiar adapter JPA, casos de uso, Testcontainers,
+controller REST e a Fase 3 para depois de 11/01. A P2 usa uma implementação **em memória** da porta.
 
 ---
 
@@ -45,7 +49,9 @@ Não corte P1 e P2.
 - 🤖 Estrutura de pacotes, revisão do seu código, 5 exercícios rápidos de "o que este código imprime?"
 - 🎤 "Por que arquitetura hexagonal? Qual o custo?" / "O que acontece em `Integer x = null; int y = x;`?"
 
-## ⭐ Fase 2 — Persistência e testes
+## ⭐ Fase 2 — Persistência e testes (parcial)
+> Feito: `Account.restore`, porta `AccountRepository` (`add`, `findById`), migration `V1` com constraints.
+> Adiado para depois de 11/01: adapter JPA, casos de uso, Mockito, Testcontainers, controller REST.
 - 🧠 JPA/Hibernate, mapeamento domínio vs entidade, migrations, Testcontainers
 - 🧠 Mockito: quando mockar (porta de saída) e quando não mockar (domínio, banco real no teste de integração)
 - ✍️ Porta de saída `AccountRepository` + adapter JPA, migration Flyway, casos de uso "criar conta" e "consultar saldo"
@@ -53,7 +59,7 @@ Não corte P1 e P2.
 - 🤖 Config do Testcontainers, controller REST
 - 🎤 "Como você testa a integração com o banco sem mock?" / "Quando um mock atrapalha mais do que ajuda?"
 
-## ⭐ Fase 3 — Transferências e consistência
+## Fase 3 — Transferências e consistência (adiada para depois de 11/01)
 - 🧠 ACID, níveis de isolamento, lock otimista vs pessimista, ledger imutável (partidas dobradas)
 - ✍️ Caso de uso `Transfer` (débito + crédito + movimentações na MESMA transação), tratamento de concorrência
 - 🤖 Teste de concorrência (várias transferências simultâneas na mesma conta)
