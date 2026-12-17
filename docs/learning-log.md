@@ -127,3 +127,46 @@ projeto*, não em quiz isolado.
 ### Dúvidas abertas
 - Reconstruir um `Account` existente (hoje só há `open`, com saldo zero) → Fase 2.
 - Dois `debit` simultâneos sobre o mesmo saldo → Fase 3.
+
+---
+
+## Fase 2 — Persistência, parcial (2026-12-01 a 12-16)
+
+**Entregue:** `Account.restore`, porta de saída `AccountRepository` (`add`, `findById`) e migration
+Flyway `V1__create_account.sql` (chave primária, `CHECK` de saldo não negativo e de formato da moeda).
+
+**Decisão de cronograma (16/12):** a fase atrasou ~1 semana. Adapter JPA, casos de uso, Mockito,
+Testcontainers, REST e a Fase 3 foram adiados para depois de 11/01, para não cortar P1 e P2.
+A P2 vai usar uma implementação em memória da porta.
+
+### O que aprendi
+- **Porta de saída**: a interface fica na `application` (quem precisa define o contrato) e fala só a
+  língua do domínio. A dependência no código aponta para dentro, mesmo com a chamada indo para o banco.
+- **`open` vs `restore`**: criar uma conta é um fato de negócio; reconstruir é só carregar o que existia.
+  `restore` não pode passar pelo `deposit` (zero é rejeitado, e criaria uma movimentação falsa).
+- **O repositório só guarda e devolve**: quem chama `Account.open` é o caso de uso. Se a versão em
+  memória da porta precisar de regra de negócio, a regra está no lugar errado.
+- **`add` (só inserção) vs `save` (cria ou atualiza)**: separar evita sobrescrever conta e criar conta
+  fantasma. O `save` do Spring Data decide sozinho, e com id gerado pela aplicação faz `merge`.
+- **`Optional` só no retorno**: `findById` diz na assinatura que pode não haver conta.
+- **Flyway**: migrations versionadas com checksum; editar uma já aplicada impede a aplicação de subir.
+  Muda-se com uma `V2`; em dev local, antes de compartilhar, dá para recriar o banco.
+- **Constraints nomeadas** (`pk_`, `ck_`) fazem o erro do banco dizer qual regra foi violada.
+- **`UNNECESSARY` aceita remover zeros à direita** (`70.0000` → `70.00`); só falha se precisar arredondar.
+- **`CHAR(3)` completa com espaços** e compara `'BR'` igual a `'BR '`; o `CHECK` de formato barra isso.
+- **Teste de mutação manual**: comentar uma proteção e ver se algum teste falha. Um teste pode passar
+  porque outra camada lançou a mesma exceção.
+
+### O que errei (e a correção)
+- Justifiquei `Optional` como "padrão do JPA". Quem devolve `Optional` é o Spring Data; o motivo deve
+  ser do domínio (ausência é resultado possível da busca).
+- A primeira assinatura da porta devolvia `Account` (sem `Optional`) e só sabia criar. Depois virou
+  `createAccount(UUID)`, que tirava a criação do domínio e perdia a moeda. Ajustado para `add(Account)`.
+- No experimento de mutação, comentei a proteção do `debit` em vez da do `deposit`.
+- Achei que `70.0000` do banco quebraria o `Money` por causa do `UNNECESSARY`. Não quebra.
+- Não lembrava a sintaxe de `CREATE TABLE` com constraints nomeadas (o SQL da `V1` foi escrito pelo Claude).
+
+### Dúvidas abertas
+- Com `CHAR(3)` e `ddl-auto: validate`, o Hibernate aceita a coluna para um campo `String`? → quando o adapter JPA voltar.
+- `add` com id duplicado: repassar a `DataIntegrityViolationException` ou traduzir para uma exceção da porta?
+- Débitos simultâneos na mesma conta → Fase 3 (adiada).
